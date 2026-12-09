@@ -1,4 +1,3 @@
-# Taiwan Bankruptcy Prediction
 
 # What Does ENN Trade for Its Score?
 ### Borderline Erasure in Naive Bayes Bankruptcy Prediction
