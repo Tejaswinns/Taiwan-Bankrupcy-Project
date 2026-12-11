@@ -1,4 +1,3 @@
-
 # What Does ENN Trade for Its Score?
 ### Borderline Erasure in Naive Bayes Bankruptcy Prediction
 
@@ -8,9 +7,21 @@
 
 ## Project Overview
 
+Banks and investors want to know early whether a company will go bankrupt, meaning it can no longer pay what it owes. Financial ratios (for example cash flow to sales, the current ratio and the debt ratio) are what lenders look at, but companies with similar ratios do not always end the same way. Some healthy companies look like bankrupt ones, and these hard-to-classify companies motivate this project.
+
 This project investigates the impact of Edited Nearest Neighbors (ENN) undersampling on corporate bankruptcy prediction using Gaussian Naive Bayes.
 
 We reproduce the baseline experiment from Wang and Liu (2021) and extend it using Explainable AI (SHAP) and stress testing to understand whether ENN improves predictive performance at the cost of model reliability.
+
+## Research Question
+
+In machine learning terms, the task is imbalanced binary classification: each company (95 financial ratios) is labeled bankrupt or non-bankrupt, and only 3.2% are bankrupt. ENN removes hard majority-class training examples: non-bankrupt companies with at least one bankrupt company among their 3 nearest neighbors.
+
+How does removing these examples with ENN change a Gaussian Naive Bayes classifier's:
+
+- **Generalization performance:** F2 on unseen data (replication of the reported 0.398 → 0.423)
+- **Feature attribution concentration (H1):** the share of SHAP importance held by the top 3 ratios
+- **Local prediction robustness (H2):** how often hard test companies flip to "bankrupt" when their top 3 ratios are nudged by 0.05, 0.10 or 0.25 standard deviations
 
 ## Research Objectives
 
@@ -54,10 +65,17 @@ The experimental workflow includes:
 
 ## Key Findings
 
+| Measure | Without ENN (A) | With ENN (B) | p |
+|---|---|---|---|
+| Mean F2 (30 splits) | 0.4017 | 0.4289 | 0.144 |
+| Top-3 attribution share | 82.7% | 83.8% | 0.543 |
+| ROC AUC | 0.844 | 0.847 | — |
+
 - ENN improved the average F2-score from 0.4017 to 0.4289, but the improvement was not statistically significant.
 - Feature concentration analysis did not establish a statistically significant increase in concentration after ENN.
 - Stress testing showed fewer observed prediction flips with ENN, contrary to our initial hypothesis. However, the differences were not statistically significant.
 - The experimental evidence did not support the proposed Borderline Erasure hypothesis under the conditions tested.
+- ENN trades recall on isolated bankrupt companies (found 67.6% → 59.3%) for fewer false alarms on hard non-bankrupt companies (correctly classified 46.2% → 56.0%).
 
 ## Technologies and Libraries
 
@@ -80,6 +98,8 @@ The experimental workflow includes:
 
 The dataset is loaded directly from GitHub, eliminating the need for personal Google Drive access.
 
+Recorded versions: scikit-learn 1.6.1, imbalanced-learn 0.14.2, SHAP 0.54.1. Random seed: 42.
+
 ## Limitations and Future Work
 
 The findings are limited to the dataset, models, and experimental conditions considered. Extreme feature contributions and the small number of prediction flips require careful interpretation.
@@ -88,7 +108,7 @@ Future work could include Random Forest with TreeSHAP, alternative sampling tech
 
 ## AI Usage Disclosure
 
-ChatGPT was used to assist with understanding statistical learning concepts, developing and debugging Python code, interpreting experimental results, and improving written explanations. The project team is responsible for reviewing the code, methodology, and reported findings.
+ChatGPT (OpenAI) and Claude (Anthropic) were used. ChatGPT was used to assist with understanding statistical learning concepts, developing and debugging Python code, interpreting experimental results, and improving written explanations. Claude was used to proofread the final report and code. The project team is responsible for reviewing the code, methodology, and reported findings.
 
 ## Reference
 
